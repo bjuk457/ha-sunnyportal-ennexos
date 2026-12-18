@@ -20,7 +20,7 @@ from homeassistant.util import dt as dt_util
 from .api import SunnyPortalError
 from .const import DOMAIN
 from .coordinator import SunnyPortalCoordinator
-from .parse import KNOWN_CHANNELS, daily_rows, iso_utc
+from .parse import CONSUMPTION_PARTS, KNOWN_CHANNELS, TOTAL_CONSUMPTION, combine_consumption, daily_rows, iso_utc
 
 _LOGGER = logging.getLogger(__name__)
 _CHUNK_DAYS = 90  # the portal limits some channels to 100 days per request
@@ -84,16 +84,24 @@ class HistoryImporter:
             chunk_start = begin
             while chunk_start < today:
                 chunk_end = min(chunk_start + timedelta(days=_CHUNK_DAYS), today)
-                item = {
-                    "componentId": component,
-                    "channelId": channel,
-                    "resolution": "OneDay",
-                    "timezone": c.timezone,
-                    "aggregate": "Dif",
-                    "multiAggregate": "Sum",
-                }
-                answer = await c.client.search([item], iso_utc(chunk_start), iso_utc(chunk_end))
-                values = next((a.get("values") or [] for a in answer if a.get("channelId") == channel), [])
+                channels = list(CONSUMPTION_PARTS) if channel == TOTAL_CONSUMPTION else [channel]
+                items = [
+                    {
+                        "componentId": component,
+                        "channelId": ch,
+                        "resolution": "OneDay",
+                        "timezone": c.timezone,
+                        "aggregate": "Dif",
+                        "multiAggregate": "Sum",
+                    }
+                    for ch in channels
+                ]
+                answer = await c.client.search(items, iso_utc(chunk_start), iso_utc(chunk_end))
+                answer = [a for a in answer if a.get("componentId") == component]
+                if channel == TOTAL_CONSUMPTION:
+                    values = combine_consumption(answer)
+                else:
+                    values = next((a.get("values") or [] for a in answer if a.get("channelId") == channel), [])
                 rows = [r for r in daily_rows(values, c.timezone, after, total) if r[0] < today]
                 if rows:
                     async_add_external_statistics(

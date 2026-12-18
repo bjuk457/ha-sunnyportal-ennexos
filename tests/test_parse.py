@@ -90,3 +90,17 @@ def test_daily_rows_uses_day_start_and_running_sum():
     ]
     after = rows[0][0]
     assert [r[2] for r in parse.daily_rows(values, "Europe/Berlin", after, 11.0)] == [13.0]
+
+
+def test_consumption_is_pv_plus_import_minus_export():
+    pv, imp, exp = parse.CONSUMPTION_PARTS
+    energy = {("1", pv): 500, ("1", imp): 300, ("1", exp): 200, ("2", imp): 9}
+    parse.add_consumption(energy)
+    assert energy[("1", parse.TOTAL_CONSUMPTION)] == 600
+    assert ("2", parse.TOTAL_CONSUMPTION) not in energy
+    series = [
+        {"channelId": pv, "values": [{"time": "a", "value": 500}, {"time": "b", "value": 1}]},
+        {"channelId": imp, "values": [{"time": "a", "value": 300}, {"time": "b", "value": None}]},
+        {"channelId": exp, "values": [{"time": "a", "value": 200}, {"time": "b", "value": 0}]},
+    ]
+    assert parse.combine_consumption(series) == [{"time": "a", "value": 600}]

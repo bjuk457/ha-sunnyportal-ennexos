@@ -209,6 +209,9 @@
       },
       "specific_pv_power": {
         "name": "Specific PV power"
+      },
+      "total_consumption_energy_today": {
+        "name": "Total consumption today"
       }
     }
   }

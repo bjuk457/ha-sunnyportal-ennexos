@@ -5,7 +5,7 @@ Read-only Home Assistant integration for SMA plants in **Sunny Portal powered by
 - **Energy balance (live):** PV power, grid import and feed-in, consumption, direct consumption, battery charging and discharging, battery state of charge, self-sufficiency and self-consumption rate.
 - **EV charger (live):** charging power, energy of the current session, charge status, status codes, last contact.
 - **All measurement channels** the portal lists for the plant and its devices (inverter, Sunny Home Manager, battery inverter, EV charger, smart plugs …): AC and DC power, currents, voltages, frequency, insulation resistance, battery voltage, current, temperature and state of charge, consumer power. Channels the integration does not know yet are added too, with their raw channel name.
-- **Energy today:** PV yield, grid import and feed-in, consumption, battery charged and discharged, EV charger energy. These are daily counters and can be used in the Energy dashboard.
+- **Energy today:** PV yield, grid import and feed-in, consumption as the portal reports it, total consumption (PV + import − feed-in, because the portal's own consumption channel can contain only the grid import), battery charged and discharged, EV charger energy. These are daily counters and can be used in the Energy dashboard.
 
 - **History:** daily energy back to the plant's first day (up to 10 years) is imported once as long-term statistics (`sunnyportal_ennexos:…`, kWh per day) and topped up every night. Home Assistant keeps long-term statistics without a time limit, so you can compare years in a statistics graph.
 

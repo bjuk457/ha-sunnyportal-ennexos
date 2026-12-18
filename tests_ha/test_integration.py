@@ -52,7 +52,7 @@ def _days(begin, end):
 async def _search(items, begin, end):
     out = []
     for i in items:
-        if i["resolution"] == "OneDay" and len(items) == 1:  # history import asks one channel per request
+        if i["resolution"] == "OneDay" and len({x["componentId"] for x in items}) == 1:  # history: one component per request
             out.append({"componentId": i["componentId"], "channelId": i["channelId"], "values": _days(begin, end)})
             continue
         value = None
@@ -62,6 +62,10 @@ async def _search(items, begin, end):
             value = 10841
         if i["resolution"] == "OneDay" and i["componentId"] == "100" and i["channelId"].endswith("TotWhOut.Pv"):
             value = 167
+        if i["resolution"] == "OneDay" and i["componentId"] == "100" and i["channelId"].endswith("GridMs.TotWhIn"):
+            value = 33266
+        if i["resolution"] == "OneDay" and i["componentId"] == "100" and i["channelId"].endswith("GridMs.TotWhOut"):
+            value = 0
         values = [{"time": "t", "value": value}] if value is not None else []
         out.append({"componentId": i["componentId"], "channelId": i["channelId"], "values": values})
     return out
@@ -130,6 +134,7 @@ async def test_setup_creates_sensors(hass, client):
     assert by_uid["100_Measurement.GridMs.TotW.Pv"].state == "unknown"
     assert by_uid["102_Measurement.Metering.GridMs.TotWIn.TotCsmpVirt"].state == "10841"
     assert by_uid["100_Measurement.Metering.TotWhOut.Pv"].state == "0.167"
+    assert by_uid["100_Derived.TotalConsumptionWh"].state == "33.433"
     unknown = by_uid["101_Measurement.Brand.New"]
     assert unknown.attributes["unit_of_measurement"] == "V"
     assert "103_Measurement.GridMs.TotW.Pv" not in by_uid
@@ -163,6 +168,10 @@ async def test_history_import_writes_daily_statistics(hass, client):
     assert 195 <= days <= 201  # one kWh per day since start-up, up to yesterday
     yesterday = datetime.now(ZoneInfo("Europe/Berlin")).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
     assert abs(row["start"] - yesterday.timestamp()) < 3600
+
+    cid = "sunnyportal_ennexos:100_total_consumption_energy"
+    cons = await get_instance(hass).async_add_executor_job(get_last_statistics, hass, 1, cid, True, {"state"})
+    assert cons[cid][0]["state"] == 1.0  # 1 + 1 - 1 kWh
 
     # a second run adds nothing new
     from custom_components.sunnyportal_ennexos.history import HistoryImporter

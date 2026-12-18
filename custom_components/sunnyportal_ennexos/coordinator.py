@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import SunnyPortalAuthError, SunnyPortalClient, SunnyPortalError
 from .const import CONF_PLANT_ID, DOMAIN, SCAN_INTERVAL, SERIES_LOOKBACK
-from .parse import ENERGY_CHANNELS, channel_pairs, day_bounds, ev_chargers, iso_utc, latest_values
+from .parse import add_consumption, ENERGY_CHANNELS, channel_pairs, day_bounds, ev_chargers, iso_utc, latest_values
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -104,6 +104,7 @@ class SunnyPortalCoordinator(DataUpdateCoordinator[PortalData]):
             begin, end = day_bounds(now, self.timezone)
             series = await guarded(self.client.search(energy_items, begin, end))
             data.energy = latest_values(series or [], {(i["componentId"], i["channelId"]) for i in energy_items})
+            add_consumption(data.energy)
         except SunnyPortalAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
 
