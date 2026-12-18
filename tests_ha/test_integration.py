@@ -1,0 +1,120 @@
+"""Config flow and setup against a running Home Assistant, with the portal client mocked (IDs are made up)."""
+
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from homeassistant import config_entries
+from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.sunnyportal_ennexos.api import SunnyPortalAuthError
+from custom_components.sunnyportal_ennexos.const import DOMAIN
+
+PLANT = "100"
+DEVICES = [
+    {"deviceId": "101", "name": "STP 20000TL-30", "product": "STP 20000TL-30", "vendor": "SMA Solar Technology AG",
+     "serial": "123", "deactivatedAt": None, "consumerTypes": None},
+    {"deviceId": "102", "name": "EVCharger", "product": "EVC22-3AC-10", "productNameLong": "SMA EV CHARGER 22",
+     "deactivatedAt": None, "consumerTypes": ["EVehicle"]},
+    {"deviceId": "103", "name": "Old", "deactivatedAt": "2024-01-01T00:00:00Z"},
+]
+CHANNELS = [
+    {"group": "powerAc", "channels": [{"channelId": "Measurement.GridMs.TotW.Pv", "components": ["100", "101"]}]},
+    {"group": "powerConsumptionAc",
+     "channels": [{"channelId": "Measurement.Metering.GridMs.TotWIn.TotCsmpVirt", "components": ["102"]}]},
+    {"group": "voltageAc", "channels": [{"channelId": "Measurement.Brand.New", "components": ["101"]}]},
+]
+WIDGETS = {
+    "energybalance": {"pvGeneration": 549, "feedIn": 0, "externalConsumption": 11196, "totalConsumption": 11745,
+                      "batteryCharging": 0, "batteryDischarging": 0, "batteryStateOfCharge": 0,
+                      "directConsumption": 549, "autarkyRate": 0.0467, "selfConsumptionRate": 1},
+    "battery": {"batteryStateOfCharge": 0, "batteryPower": 0},
+    "emobility": {"power": 10825, "sessionEnergy": 17696, "chargeStatus": "InProgress", "evseStatus": 307,
+                  "evStatus": 307, "lastContact": "2026-12-18T08:19:21.9576523Z", "departureTime": None},
+}
+
+
+async def _search(items, begin, end):
+    out = []
+    for i in items:
+        value = None
+        if i["resolution"] == "FiveMinutes" and i["componentId"] == "101" and i["channelId"].endswith("TotW.Pv"):
+            value = 462
+        if i["resolution"] == "FiveMinutes" and i["channelId"].endswith("TotCsmpVirt"):
+            value = 10841
+        if i["resolution"] == "OneDay" and i["componentId"] == "100" and i["channelId"].endswith("TotWhOut.Pv"):
+            value = 167
+        values = [{"time": "t", "value": value}] if value is not None else []
+        out.append({"componentId": i["componentId"], "channelId": i["channelId"], "values": values})
+    return out
+
+
+@pytest.fixture
+def client():
+    with patch("custom_components.sunnyportal_ennexos.SunnyPortalClient", autospec=True) as cls, patch(
+        "custom_components.sunnyportal_ennexos.config_flow.SunnyPortalClient", new=cls
+    ):
+        c = cls.return_value
+        c.get_plants = AsyncMock(return_value=[{"id": PLANT, "name": "Test plant"}])
+        c.get_plant = AsyncMock(return_value={"name": "Test plant", "timezone": "Europe/Berlin"})
+        c.get_devices = AsyncMock(return_value=DEVICES)
+        c.get_channels = AsyncMock(return_value=CHANNELS)
+        c.get_widget = AsyncMock(side_effect=lambda name, comp: WIDGETS[name])
+        c.search = AsyncMock(side_effect=_search)
+        yield c
+
+
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations):
+    yield
+
+
+async def test_config_flow_creates_entry(hass, client):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM
+    with patch("custom_components.sunnyportal_ennexos.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"username": "a@b.c", "password": "x"}
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["plant_id"] == PLANT
+
+
+async def test_config_flow_bad_password(hass, client):
+    client.login.side_effect = SunnyPortalAuthError("nope")
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"username": "a@b.c", "password": "x"})
+    assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def test_setup_creates_sensors(hass, client):
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=PLANT,
+        data={"username": "a@b.c", "password": "x", "plant_id": PLANT, "plant_name": "Test plant"},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    states = {s.entity_id: s for s in hass.states.async_all("sensor")}
+    by_uid = {}
+    from homeassistant.helpers import entity_registry as er
+    for e in er.async_get(hass).entities.values():
+        if e.platform == DOMAIN:
+            by_uid[e.unique_id] = states[e.entity_id]
+
+    assert by_uid["100_live_pv_power"].state == "549"
+    assert by_uid["100_autarky_rate"].state == "4.67"
+    assert by_uid["102_charging_power"].state == "10825"
+    assert by_uid["102_session_energy"].state == "17.696"  # shown in kWh
+    assert by_uid["102_charge_status"].state == "InProgress"
+    assert by_uid["101_Measurement.GridMs.TotW.Pv"].state == "462"
+    assert by_uid["100_Measurement.GridMs.TotW.Pv"].state == "unknown"
+    assert by_uid["102_Measurement.Metering.GridMs.TotWIn.TotCsmpVirt"].state == "10841"
+    assert by_uid["100_Measurement.Metering.TotWhOut.Pv"].state == "0.167"
+    unknown = by_uid["101_Measurement.Brand.New"]
+    assert unknown.attributes["unit_of_measurement"] == "V"
+    assert "103_Measurement.GridMs.TotW.Pv" not in by_uid
+    assert all(s.entity_id.startswith("sensor.sunny_portal_") for s in by_uid.values())
+
+    assert await hass.config_entries.async_unload(entry.entry_id)

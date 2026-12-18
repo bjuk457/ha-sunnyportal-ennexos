@@ -1,0 +1,215 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bei Sunny Portal anmelden",
+        "description": "Die SMA ID, mit der Sie sich bei ennexos.sunnyportal.com anmelden.",
+        "data": {
+          "username": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "plant": {
+        "title": "Anlage wählen",
+        "data": {
+          "plant_id": "Anlage"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Die SMA ID, mit der Sie sich bei ennexos.sunnyportal.com anmelden.",
+        "data": {
+          "username": "E-Mail",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Die SMA ID hat E-Mail oder Passwort abgelehnt.",
+      "cannot_connect": "Sunny Portal ist nicht erreichbar.",
+      "no_plants": "Für diese SMA ID gibt es keine Anlage."
+    },
+    "abort": {
+      "already_configured": "Diese Anlage ist schon eingerichtet.",
+      "reauth_successful": "Erneut angemeldet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "autarky_rate": {
+        "name": "Autarkiequote"
+      },
+      "battery_capacity_health": {
+        "name": "Batterie Kapazität (Zustand)"
+      },
+      "battery_charge_energy_today": {
+        "name": "Batterie geladen heute"
+      },
+      "battery_charge_power": {
+        "name": "Batterie Laden"
+      },
+      "battery_current": {
+        "name": "Batteriestrom"
+      },
+      "battery_discharge_energy_today": {
+        "name": "Batterie entladen heute"
+      },
+      "battery_discharge_power": {
+        "name": "Batterie Entladen"
+      },
+      "battery_soc": {
+        "name": "Batterie Ladezustand"
+      },
+      "battery_temperature": {
+        "name": "Batterietemperatur"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "charge_status": {
+        "name": "Ladestatus"
+      },
+      "charging_power": {
+        "name": "Ladeleistung"
+      },
+      "consumer_energy_today": {
+        "name": "Energie heute"
+      },
+      "consumer_power": {
+        "name": "Leistung"
+      },
+      "consumption_energy_today": {
+        "name": "Verbrauch heute"
+      },
+      "consumption_power": {
+        "name": "Verbrauch"
+      },
+      "dc_current_a": {
+        "name": "DC-Strom A"
+      },
+      "dc_current_b": {
+        "name": "DC-Strom B"
+      },
+      "dc_power_a": {
+        "name": "DC-Leistung A"
+      },
+      "dc_power_b": {
+        "name": "DC-Leistung B"
+      },
+      "dc_voltage_a": {
+        "name": "DC-Spannung A"
+      },
+      "dc_voltage_b": {
+        "name": "DC-Spannung B"
+      },
+      "departure_time": {
+        "name": "Abfahrtszeit"
+      },
+      "ev_status": {
+        "name": "Statuscode Fahrzeug"
+      },
+      "evse_status": {
+        "name": "Statuscode Ladestation"
+      },
+      "finished_time": {
+        "name": "Laden beendet"
+      },
+      "grid_connection_power": {
+        "name": "Leistung Netzanschlusspunkt"
+      },
+      "grid_current_l1": {
+        "name": "Netzstrom L1"
+      },
+      "grid_current_l2": {
+        "name": "Netzstrom L2"
+      },
+      "grid_current_l3": {
+        "name": "Netzstrom L3"
+      },
+      "grid_export_energy_today": {
+        "name": "Netzeinspeisung heute"
+      },
+      "grid_export_power": {
+        "name": "Netzeinspeisung"
+      },
+      "grid_frequency": {
+        "name": "Netzfrequenz"
+      },
+      "grid_import_energy_today": {
+        "name": "Netzbezug heute"
+      },
+      "grid_import_power": {
+        "name": "Netzbezug"
+      },
+      "grid_voltage_l1": {
+        "name": "Netzspannung L1"
+      },
+      "grid_voltage_l2": {
+        "name": "Netzspannung L2"
+      },
+      "grid_voltage_l3": {
+        "name": "Netzspannung L3"
+      },
+      "insulation_resistance": {
+        "name": "Isolationswiderstand"
+      },
+      "last_contact": {
+        "name": "Letzter Kontakt"
+      },
+      "live_battery_charge_power": {
+        "name": "Batterie Laden (live)"
+      },
+      "live_battery_discharge_power": {
+        "name": "Batterie Entladen (live)"
+      },
+      "live_battery_power": {
+        "name": "Batterie Leistung (live)"
+      },
+      "live_battery_soc": {
+        "name": "Batterie Ladezustand (live)"
+      },
+      "live_consumption_power": {
+        "name": "Verbrauch (live)"
+      },
+      "live_direct_consumption_power": {
+        "name": "Direktverbrauch (live)"
+      },
+      "live_grid_export_power": {
+        "name": "Netzeinspeisung (live)"
+      },
+      "live_grid_import_power": {
+        "name": "Netzbezug (live)"
+      },
+      "live_pv_power": {
+        "name": "PV-Leistung (live)"
+      },
+      "power_control_demand": {
+        "name": "Wirkleistungsanforderung"
+      },
+      "power_control_nominal": {
+        "name": "Wirkleistungsvorgabe (nominal)"
+      },
+      "power_control_setpoint": {
+        "name": "Wirkleistungssollwert"
+      },
+      "power_limit_nominal": {
+        "name": "Leistungsbegrenzung (nominal)"
+      },
+      "pv_energy_today": {
+        "name": "PV-Energie heute"
+      },
+      "pv_power": {
+        "name": "PV-Leistung"
+      },
+      "self_consumption_rate": {
+        "name": "Eigenverbrauchsquote"
+      },
+      "session_energy": {
+        "name": "Energie Ladevorgang"
+      },
+      "specific_pv_power": {
+        "name": "Spezifische PV-Leistung"
+      }
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Sunny Portal",
+        "description": "Use the SMA ID you use for ennexos.sunnyportal.com.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password"
+        }
+      },
+      "plant": {
+        "title": "Choose the plant",
+        "data": {
+          "plant_id": "Plant"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Use the SMA ID you use for ennexos.sunnyportal.com.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "SMA ID rejected the e-mail or password.",
+      "cannot_connect": "Could not reach Sunny Portal.",
+      "no_plants": "No plant found for this SMA ID."
+    },
+    "abort": {
+      "already_configured": "This plant is already set up.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "autarky_rate": {
+        "name": "Self-sufficiency"
+      },
+      "battery_capacity_health": {
+        "name": "Battery capacity (health)"
+      },
+      "battery_charge_energy_today": {
+        "name": "Battery charged today"
+      },
+      "battery_charge_power": {
+        "name": "Battery charging"
+      },
+      "battery_current": {
+        "name": "Battery current"
+      },
+      "battery_discharge_energy_today": {
+        "name": "Battery discharged today"
+      },
+      "battery_discharge_power": {
+        "name": "Battery discharging"
+      },
+      "battery_soc": {
+        "name": "Battery state of charge"
+      },
+      "battery_temperature": {
+        "name": "Battery temperature"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "charge_status": {
+        "name": "Charge status"
+      },
+      "charging_power": {
+        "name": "Charging power"
+      },
+      "consumer_energy_today": {
+        "name": "Energy today"
+      },
+      "consumer_power": {
+        "name": "Power"
+      },
+      "consumption_energy_today": {
+        "name": "Consumption today"
+      },
+      "consumption_power": {
+        "name": "Consumption"
+      },
+      "dc_current_a": {
+        "name": "DC current A"
+      },
+      "dc_current_b": {
+        "name": "DC current B"
+      },
+      "dc_power_a": {
+        "name": "DC power A"
+      },
+      "dc_power_b": {
+        "name": "DC power B"
+      },
+      "dc_voltage_a": {
+        "name": "DC voltage A"
+      },
+      "dc_voltage_b": {
+        "name": "DC voltage B"
+      },
+      "departure_time": {
+        "name": "Departure time"
+      },
+      "ev_status": {
+        "name": "Vehicle status code"
+      },
+      "evse_status": {
+        "name": "Charger status code"
+      },
+      "finished_time": {
+        "name": "Charging finished"
+      },
+      "grid_connection_power": {
+        "name": "Grid connection power"
+      },
+      "grid_current_l1": {
+        "name": "Grid current L1"
+      },
+      "grid_current_l2": {
+        "name": "Grid current L2"
+      },
+      "grid_current_l3": {
+        "name": "Grid current L3"
+      },
+      "grid_export_energy_today": {
+        "name": "Grid feed-in today"
+      },
+      "grid_export_power": {
+        "name": "Grid feed-in"
+      },
+      "grid_frequency": {
+        "name": "Grid frequency"
+      },
+      "grid_import_energy_today": {
+        "name": "Grid import today"
+      },
+      "grid_import_power": {
+        "name": "Grid import"
+      },
+      "grid_voltage_l1": {
+        "name": "Grid voltage L1"
+      },
+      "grid_voltage_l2": {
+        "name": "Grid voltage L2"
+      },
+      "grid_voltage_l3": {
+        "name": "Grid voltage L3"
+      },
+      "insulation_resistance": {
+        "name": "Insulation resistance"
+      },
+      "last_contact": {
+        "name": "Last contact"
+      },
+      "live_battery_charge_power": {
+        "name": "Battery charging (live)"
+      },
+      "live_battery_discharge_power": {
+        "name": "Battery discharging (live)"
+      },
+      "live_battery_power": {
+        "name": "Battery power (live)"
+      },
+      "live_battery_soc": {
+        "name": "Battery state of charge (live)"
+      },
+      "live_consumption_power": {
+        "name": "Consumption (live)"
+      },
+      "live_direct_consumption_power": {
+        "name": "Direct consumption (live)"
+      },
+      "live_grid_export_power": {
+        "name": "Grid feed-in (live)"
+      },
+      "live_grid_import_power": {
+        "name": "Grid import (live)"
+      },
+      "live_pv_power": {
+        "name": "PV power (live)"
+      },
+      "power_control_demand": {
+        "name": "Power control demand"
+      },
+      "power_control_nominal": {
+        "name": "Power control (nominal)"
+      },
+      "power_control_setpoint": {
+        "name": "Power control setpoint"
+      },
+      "power_limit_nominal": {
+        "name": "Power limit (nominal)"
+      },
+      "pv_energy_today": {
+        "name": "PV energy today"
+      },
+      "pv_power": {
+        "name": "PV power"
+      },
+      "self_consumption_rate": {
+        "name": "Self-consumption rate"
+      },
+      "session_energy": {
+        "name": "Session energy"
+      },
+      "specific_pv_power": {
+        "name": "Specific PV power"
+      }
+    }
+  }
+}
