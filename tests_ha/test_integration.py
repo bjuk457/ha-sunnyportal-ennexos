@@ -1,6 +1,7 @@
 """Config flow and setup against a running Home Assistant, with the portal client mocked (IDs are made up)."""
 
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -157,7 +158,7 @@ async def test_history_import_writes_daily_statistics(hass, client):
     assert row["state"] == 1.0
     days = round(row["sum"])
     assert 195 <= days <= 201  # one kWh per day since start-up, up to yesterday
-    yesterday = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
+    yesterday = datetime.now(ZoneInfo("Europe/Berlin")).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
     assert abs(row["start"] - yesterday.timestamp()) < 3600
 
     # a second run adds nothing new
