@@ -125,3 +125,25 @@ def day_bounds(now: datetime, timezone: str) -> tuple[str, str]:
 
 def ev_chargers(devices: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [d for d in devices if "EVehicle" in (d.get("consumerTypes") or []) and not d.get("deactivatedAt")]
+
+
+def daily_rows(series: list[dict[str, Any]], timezone: str, after: datetime | None, start_sum: float):
+    """Turn a OneDay/Dif answer (Wh per day) into (day start, kWh, running sum kWh) rows.
+
+    The portal labels each day with its end (local midnight of the next day), so the day starts
+    one local day earlier. Days at or before `after` (already stored) and empty days are skipped.
+    """
+    tz = ZoneInfo(timezone)
+    total = start_sum
+    rows = []
+    for v in sorted(series, key=lambda v: v["time"]):
+        if v.get("value") is None:
+            continue
+        end = datetime.fromisoformat(v["time"].replace("Z", "+00:00")).astimezone(tz)
+        start = (end - timedelta(hours=12)).replace(hour=0, minute=0, second=0, microsecond=0)
+        if after is not None and start <= after:
+            continue
+        kwh = v["value"] / 1000
+        total += kwh
+        rows.append((start, kwh, round(total, 3)))
+    return rows

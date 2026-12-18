@@ -7,6 +7,8 @@ Read-only Home Assistant integration for SMA plants in **Sunny Portal powered by
 - **All measurement channels** the portal lists for the plant and its devices (inverter, Sunny Home Manager, battery inverter, EV charger, smart plugs …): AC and DC power, currents, voltages, frequency, insulation resistance, battery voltage, current, temperature and state of charge, consumer power. Channels the integration does not know yet are added too, with their raw channel name.
 - **Energy today:** PV yield, grid import and feed-in, consumption, battery charged and discharged, EV charger energy. These are daily counters and can be used in the Energy dashboard.
 
+- **History:** daily energy back to the plant's first day (up to 10 years) is imported once as long-term statistics (`sunnyportal_ennexos:…`, kWh per day) and topped up every night. Home Assistant keeps long-term statistics without a time limit, so you can compare years in a statistics graph.
+
 Every portal device becomes a device in Home Assistant; entity IDs start with `sensor.sunny_portal_`.
 
 ## Requirements
@@ -30,4 +32,4 @@ The SMA ID sign-in is adapted from [JordyThery/ha-sunnyportal-battery](https://g
 ---
 
 ## Deutsch (kurz)
-Liest alle 5 Minuten die Werte Ihrer Anlage aus dem Sunny Portal (ennexOS) in Home Assistant: Energiefluss live, Wallbox (SMA EV Charger), alle Messkanäle der Geräte und die Tagesenergie. Nur lesend, Anmeldung mit der SMA ID. Inoffizielle Schnittstelle: Änderungen bei SMA können die Integration stören.
+Liest alle 5 Minuten die Werte Ihrer Anlage aus dem Sunny Portal (ennexOS) in Home Assistant: Energiefluss live, Wallbox (SMA EV Charger), alle Messkanäle der Geräte und die Tagesenergie. Die Tageswerte der Vergangenheit (bis zu 10 Jahre) werden einmal als Langzeitstatistik übernommen und jede Nacht ergänzt. Nur lesend, Anmeldung mit der SMA ID. Inoffizielle Schnittstelle: Änderungen bei SMA können die Integration stören.

@@ -75,3 +75,18 @@ def test_every_known_key_is_translated():
     for lang in ("en", "de"):
         names = json.loads((base / f"translations/{lang}.json").read_text())["entity"]["sensor"]
         assert {k for k, _ in parse.KNOWN_CHANNELS.values()} <= names.keys()
+
+
+def test_daily_rows_uses_day_start_and_running_sum():
+    values = [
+        {"time": "2026-12-17T23:00:00Z", "value": 2000},  # day 17.12. (labelled with its end)
+        {"time": "2026-12-16T23:00:00Z", "value": 1000},
+        {"time": "2026-12-18T23:00:00Z", "value": None},
+    ]
+    rows = parse.daily_rows(values, "Europe/Berlin", None, 10.0)
+    assert [(r[0].isoformat(), r[1], r[2]) for r in rows] == [
+        ("2026-12-16T00:00:00+01:00", 1.0, 11.0),
+        ("2026-12-17T00:00:00+01:00", 2.0, 13.0),
+    ]
+    after = rows[0][0]
+    assert [r[2] for r in parse.daily_rows(values, "Europe/Berlin", after, 11.0)] == [13.0]

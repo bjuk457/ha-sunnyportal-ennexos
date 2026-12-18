@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_change
 
 from .api import SunnyPortalClient
 from .coordinator import SunnyPortalCoordinator
+from .history import HistoryImporter
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -24,6 +26,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SunnyPortalConfigEntry) 
         raise
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    importer = HistoryImporter(coordinator)
+    entry.async_create_background_task(hass, importer.async_run(), f"{entry.entry_id} history import")
+
+    @callback
+    def _daily(_now) -> None:
+        entry.async_create_background_task(hass, importer.async_run(), f"{entry.entry_id} history import")
+
+    entry.async_on_unload(async_track_time_change(hass, _daily, hour=3, minute=17, second=0))
     return True
 
 

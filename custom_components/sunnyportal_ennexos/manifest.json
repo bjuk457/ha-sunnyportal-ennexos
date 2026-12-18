@@ -1,12 +1,17 @@
 {
   "domain": "sunnyportal_ennexos",
   "name": "Sunny Portal ennexOS",
-  "codeowners": ["@bjuk457"],
+  "codeowners": [
+    "@bjuk457"
+  ],
   "config_flow": true,
+  "dependencies": [
+    "recorder"
+  ],
   "documentation": "https://github.com/bjuk457/ha-sunnyportal-ennexos",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/bjuk457/ha-sunnyportal-ennexos/issues",
   "requirements": [],
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

@@ -1,5 +1,6 @@
 """Config flow and setup against a running Home Assistant, with the portal client mocked (IDs are made up)."""
 
+from datetime import datetime, timedelta
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -11,6 +12,7 @@ from custom_components.sunnyportal_ennexos.api import SunnyPortalAuthError
 from custom_components.sunnyportal_ennexos.const import DOMAIN
 
 PLANT = "100"
+START_UP = datetime.now() - timedelta(days=200)
 DEVICES = [
     {"deviceId": "101", "name": "STP 20000TL-30", "product": "STP 20000TL-30", "vendor": "SMA Solar Technology AG",
      "serial": "123", "deactivatedAt": None, "consumerTypes": None},
@@ -34,9 +36,24 @@ WIDGETS = {
 }
 
 
+def _days(begin, end):
+    """One OneDay value per local day, labelled with the day's end like the portal does."""
+    b = datetime.fromisoformat(begin.replace("Z", "+00:00")) + timedelta(days=1)
+    e = datetime.fromisoformat(end.replace("Z", "+00:00"))
+    out = []
+    while b <= e:
+        if b >= START_UP.astimezone():  # the plant has data from 200 days ago
+            out.append({"time": b.strftime("%Y-%m-%dT%H:%M:%SZ"), "value": 1000})
+        b += timedelta(days=1)
+    return out
+
+
 async def _search(items, begin, end):
     out = []
     for i in items:
+        if i["resolution"] == "OneDay" and len(items) == 1:  # history import asks one channel per request
+            out.append({"componentId": i["componentId"], "channelId": i["channelId"], "values": _days(begin, end)})
+            continue
         value = None
         if i["resolution"] == "FiveMinutes" and i["componentId"] == "101" and i["channelId"].endswith("TotW.Pv"):
             value = 462
@@ -65,7 +82,7 @@ def client():
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
+def auto_enable_custom_integrations(recorder_mock, enable_custom_integrations):
     yield
 
 
@@ -117,4 +134,36 @@ async def test_setup_creates_sensors(hass, client):
     assert "103_Measurement.GridMs.TotW.Pv" not in by_uid
     assert all(s.entity_id.startswith("sensor.sunny_portal_") for s in by_uid.values())
 
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_history_import_writes_daily_statistics(hass, client):
+    from homeassistant.components.recorder.statistics import get_last_statistics
+    from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+    from homeassistant.components.recorder import get_instance
+
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=PLANT,
+        data={"username": "a@b.c", "password": "x", "plant_id": PLANT, "plant_name": "Test plant"},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await async_wait_recording_done(hass)
+
+    sid = "sunnyportal_ennexos:100_pv_energy"
+    last = await get_instance(hass).async_add_executor_job(get_last_statistics, hass, 1, sid, True, {"sum", "state"})
+    row = last[sid][0]
+    assert row["state"] == 1.0
+    days = round(row["sum"])
+    assert 195 <= days <= 201  # one kWh per day since start-up, up to yesterday
+    yesterday = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
+    assert abs(row["start"] - yesterday.timestamp()) < 3600
+
+    # a second run adds nothing new
+    from custom_components.sunnyportal_ennexos.history import HistoryImporter
+    await HistoryImporter(entry.runtime_data).async_run()
+    await async_wait_recording_done(hass)
+    last2 = await get_instance(hass).async_add_executor_job(get_last_statistics, hass, 1, sid, True, {"sum"})
+    assert last2[sid][0]["sum"] == row["sum"]
     assert await hass.config_entries.async_unload(entry.entry_id)
