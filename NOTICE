@@ -1,0 +1,3 @@
+Portions (SMA ID login and token handling in api.py) are adapted from
+JordyThery/ha-sunnyportal-battery, Copyright (c) 2026 Jordy Thery, MIT License,
+which builds on MauroDruwel/SMA-ennexOS-cloud, Copyright (c) 2026 Mauro Druwel, MIT License.

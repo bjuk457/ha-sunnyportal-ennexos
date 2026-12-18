@@ -2,10 +2,6 @@ MIT License
 
 Copyright (c) 2026 bjuk457
 
-Portions (SMA ID login and token handling in api.py) are adapted from
-JordyThery/ha-sunnyportal-battery, Copyright (c) 2026 Jordy Thery, MIT License,
-which builds on MauroDruwel/SMA-ennexOS-cloud, Copyright (c) 2026 Mauro Druwel, MIT License.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
