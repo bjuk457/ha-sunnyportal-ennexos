@@ -17,12 +17,15 @@ ENERGY_CHANNELS = (
     "Measurement.Metering.GridMs.TotWhIn.TotCsmpVirt",
 )
 
-# Pseudo channel: the portal's PlntCsmpWh only counts grid import here, so consumption is PV + import - export.
+# Pseudo channel: the portal's PlntCsmpWh only counts grid import here, so consumption is
+# PV + import - export - battery charged + battery discharged (storage losses are not consumption).
 TOTAL_CONSUMPTION = "Derived.TotalConsumptionWh"
 CONSUMPTION_PARTS = {
     "Measurement.Metering.TotWhOut.Pv": 1,
     "Measurement.Metering.GridMs.TotWhIn": 1,
     "Measurement.Metering.GridMs.TotWhOut": -1,
+    "Measurement.Metering.GridMs.TotWhIn.Bat": -1,
+    "Measurement.Metering.GridMs.TotWhOut.Bat": 1,
 }
 
 # Unit for a channel group of the portal's channel list, used when a channel is not in KNOWN_CHANNELS.
@@ -159,7 +162,7 @@ def daily_rows(series: list[dict[str, Any]], timezone: str, after: datetime | No
 
 
 def add_consumption(energy: dict[tuple[str, str], float]) -> None:
-    """Add the derived consumption for every component that has all three parts."""
+    """Add the derived consumption for every component that has all parts."""
     for comp in {c for c, _ in energy}:
         parts = [energy.get((comp, ch)) for ch in CONSUMPTION_PARTS]
         if None not in parts:
@@ -167,7 +170,7 @@ def add_consumption(energy: dict[tuple[str, str], float]) -> None:
 
 
 def combine_consumption(series: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Per-time PV + import - export from a search answer with the three parts; times missing a part are dropped."""
+    """Per-time consumption from a search answer with all parts; times missing a part are dropped."""
     by_time: dict[str, dict[str, float]] = {}
     for s in series:
         for v in s.get("values") or []:
