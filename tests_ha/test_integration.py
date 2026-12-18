@@ -156,6 +156,9 @@ async def test_history_import_writes_daily_statistics(hass, client):
     last = await get_instance(hass).async_add_executor_job(get_last_statistics, hass, 1, sid, True, {"sum", "state"})
     row = last[sid][0]
     assert row["state"] == 1.0
+    from homeassistant.components.recorder.statistics import get_metadata
+    meta = await get_instance(hass).async_add_executor_job(get_metadata, hass)
+    assert meta[sid][1]["name"] == "Sunny Portal Test plant pv energy"
     days = round(row["sum"])
     assert 195 <= days <= 201  # one kWh per day since start-up, up to yesterday
     yesterday = datetime.now(ZoneInfo("Europe/Berlin")).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)

@@ -40,7 +40,7 @@ class HistoryImporter:
     def _name(self, component: str, channel: str) -> str:
         c = self.coordinator
         device = c.plant.get("name") if component == c.plant_id else c.devices.get(component, {}).get("name")
-        key = statistic_id(component, channel).split("_", 1)[1]
+        key = statistic_id(component, channel).split(":", 1)[1].split("_", 1)[1]
         return f"Sunny Portal {device or component} {key.replace('_', ' ')}"
 
     async def async_run(self) -> None:

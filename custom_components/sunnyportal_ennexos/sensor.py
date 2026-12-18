@@ -170,7 +170,6 @@ class PortalEntity(CoordinatorEntity[SunnyPortalCoordinator]):
                 model=dev.get("productNameLong") or dev.get("product"),
                 sw_version=dev.get("firmwareVersion"),
                 serial_number=dev.get("serial"),
-                via_device=(DOMAIN, coordinator.plant_id),
                 configuration_url=f"https://ennexos.sunnyportal.com/{component_id}/dashboard",
             )
 
